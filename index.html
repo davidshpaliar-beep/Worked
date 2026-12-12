@@ -514,7 +514,7 @@ function openEdit(id){
   });
   calc();links();
   $('#drawer').classList.add('on');$('#ov').classList.add('on');
-  if(location.hash!=='#edit')location.hash='edit';
+  if(useHash&&location.hash!=='#edit'){try{location.hash='edit'}catch(e){useHash=false}}
   setTimeout(()=>{if(S.isNew&&S.edit)$('#db [data-k=name]').focus()},400);
 }
 function calc(){
@@ -532,7 +532,7 @@ function links(){
   if(c.demo)a.push(`<a class="btn sm" target="_blank" rel="noopener" href="${esc(webUrl(c.demo))}">${t('openDemo')}</a>`);
   $('#lk').innerHTML=a.join('');
 }
-function closeEdit(){if(location.hash==='#edit')history.back();else hideEdit()}
+function closeEdit(){if(useHash&&location.hash==='#edit')history.back();else hideEdit()}
 function hideEdit(){$('#drawer').classList.remove('on');$('#ov').classList.remove('on');S.edit=null}
 function commit(){
   const c=S.edit;if(!c)return;
@@ -629,10 +629,11 @@ function toast(m,undo){
 }
 
 /* ===== СОБЫТИЯ ===== */
-function go(v){location.hash=v}
+let useHash=true;
+function go(v){if(useHash){try{location.hash=v;return}catch(e){useHash=false}}S.view=v;render()}
 function route(){
   const h=location.hash.slice(1);
-  if(h==='edit'){if(!S.edit)history.replaceState(null,'','#'+S.view);return}
+  if(h==='edit'){if(!S.edit){try{history.replaceState(null,'','#'+S.view)}catch(e){}}return}
   if(S.edit)hideEdit();
   if(['board','table','summary'].includes(h))S.view=h;
   render();
@@ -680,7 +681,6 @@ $('#db').addEventListener('click',e=>{
   if(b){const c=S.edit;copyText(b.dataset.tpl==='first'?t('tFirst')(c):t('tPrepay')(c,fmt,Math.round(num(c.amount)/2)),t('tplCopied'));return}
   const c=e.target.closest('[data-copy]');if(c)copyText(c.dataset.copy,t('numCopied'));
 });
-$('#lock').addEventListener('click',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()},true);
 
 $('#mbox').addEventListener('click',e=>{
   const b=e.target.closest('[data-x]');if(!b)return;
@@ -699,7 +699,7 @@ $('#mbox').addEventListener('change',e=>{
 });
 
 /* ===== СТАРТ ===== */
-{const h=location.hash.slice(1);if(['board','table','summary'].includes(h))S.view=h;else history.replaceState(null,'','#'+S.view)}
+{const h=location.hash.slice(1);if(['board','table','summary'].includes(h))S.view=h;else{try{history.replaceState(null,'','#'+S.view)}catch(e){useHash=false}}}
 applyLang();
 </script>
 </body>
